@@ -14,18 +14,27 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
           cache: maven
 
-      - name: Build DonutEco
-        run: mvn -B clean package
+      - name: Find and build Maven project
+        run: |
+          POM=$(find . -name pom.xml -not -path './.git/*' | head -n 1)
+
+          if [ -z "$POM" ]; then
+            echo "ERROR: pom.xml not found!"
+            exit 1
+          fi
+
+          echo "Found Maven project: $POM"
+          mvn -B -f "$POM" clean package
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: DonutEco-6.10
-          path: target/*.jar
+          path: '**/target/*.jar'
           if-no-files-found: error
